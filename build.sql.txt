@@ -1,0 +1,32 @@
+--CREATE DATABASE audit_tool;
+--USE audit_tool;
+
+-- 项目表
+CREATE TABLE projects (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    unit VARCHAR(255),
+    start_date DATE,
+    status ENUM('未开始', '进行中', '完成') DEFAULT '未开始',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 步骤表（关联项目，基于流程图阶段）
+CREATE TABLE steps (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    project_id INT NOT NULL,
+    stage VARCHAR(100),  -- e.g., '审计准备段'
+    step_name VARCHAR(255),  -- e.g., '确定审计范围和类型'
+    description TEXT,
+    required_info TEXT,  -- JSON字符串存储填报要求
+    status ENUM('未开始', '进行中', '完成', '待审批') DEFAULT '未开始',
+    due_date DATE,
+    completed_at TIMESTAMP,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+-- 示例数据插入（可选）
+INSERT INTO projects (name, unit, start_date) VALUES ('示例审计项目', '公司A', '2025-07-28');
+INSERT INTO steps (project_id, stage, step_name, description, due_date) VALUES 
+(1, '审计准备段', '确定审计范围和类型', '输出审计计划书', '2025-08-10'),
+(1, '审计准备段', '组建审计组', '输出审计小组通知', '2025-08-15');
